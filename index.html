@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="Bolo da Sexta"/>
+<meta name="theme-color" content="#3D1F00"/>
+<title>🎂 Bolo da Sexta</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;700;800&family=DM+Sans:wght@300;400;500&display=swap');
+:root{
+  --bg:#FFF8F0;--card:#FFF;--brown:#3D1F00;--brown2:#6B3A1F;
+  --caramel:#C8622A;--caramel2:#E8834A;--cream:#FDE8CE;--cream2:#FEF3E7;
+  --green:#1A6B45;--green-bg:#E8F5EE;--border:#F0D9C0;--muted:#9C7A5E;
+  --radius:16px;--radius-sm:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--brown);min-height:100vh;max-width:430px;margin:0 auto}
+
+/* HEADER */
+.header{background:var(--brown);color:#fff;padding:20px 20px 0;position:relative;overflow:hidden}
+.header::before{content:'';position:absolute;right:-30px;top:-30px;width:120px;height:120px;background:var(--caramel);border-radius:50%;opacity:0.3}
+.header::after{content:'';position:absolute;right:10px;bottom:-20px;width:70px;height:70px;background:var(--caramel2);border-radius:50%;opacity:0.2}
+.header h1{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;position:relative;z-index:1}
+.header h1 span{color:var(--caramel2)}
+.header-sub{font-size:12px;opacity:0.6;margin-top:3px;position:relative;z-index:1}
+.header-bar{display:flex;align-items:center;justify-content:space-between;padding:10px 0 14px;position:relative;z-index:1}
+.user-pill{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,0.12);border-radius:30px;padding:5px 12px 5px 6px;cursor:pointer}
+.user-pill .av{width:26px;height:26px;border-radius:50%;background:var(--caramel);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff}
+.user-pill .un{font-size:12px;color:#fff;font-weight:500}
+.login-btn{background:var(--caramel);border:none;color:#fff;padding:6px 14px;border-radius:30px;font-size:12px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif}
+.online-badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:rgba(255,255,255,0.5)}
+.dot-green{width:6px;height:6px;border-radius:50%;background:#4CAF50;animation:pulse 2s infinite;display:inline-block}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+
+/* TABS */
+.tabs{display:flex;background:var(--brown);padding:0 16px 14px;gap:6px;position:sticky;top:0;z-index:10}
+.tab{flex:1;padding:7px 4px;border:1.5px solid rgba(255,255,255,0.2);border-radius:var(--radius-sm);background:none;cursor:pointer;font-size:12px;color:rgba(255,255,255,0.55);font-family:'DM Sans',sans-serif;font-weight:500;transition:all 0.2s}
+.tab.active{background:var(--caramel);border-color:var(--caramel);color:#fff}
+
+/* PANELS */
+.panel{display:none;padding:14px 14px 80px}
+.panel.active{display:block}
+
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:100;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.25s}
+.overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--bg);border-radius:24px 24px 0 0;padding:24px 20px 36px;width:100%;max-width:430px;transform:translateY(40px);transition:transform 0.25s}
+.overlay.open .modal{transform:translateY(0)}
+.modal h2{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;margin-bottom:6px;color:var(--brown)}
+.modal p{font-size:13px;color:var(--muted);margin-bottom:18px}
+.modal-close{float:right;background:none;border:none;font-size:22px;color:var(--muted);cursor:pointer;margin-top:-4px}
+.field{margin-bottom:14px}
+.field label{font-size:12px;color:var(--muted);display:block;margin-bottom:5px;font-weight:500}
+.field select,.field input{width:100%;padding:11px 13px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:15px;background:var(--card);color:var(--brown);font-family:'DM Sans',sans-serif;outline:none;appearance:none}
+
+/* PIN */
+.pin-display{display:flex;gap:10px;justify-content:center;margin:16px 0 10px}
+.pin-dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--border);background:transparent;transition:all 0.15s}
+.pin-dot.filled{background:var(--caramel);border-color:var(--caramel)}
+.pin-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+.pin-key{height:58px;background:var(--card);border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:22px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--brown);user-select:none}
+.pin-key:active{background:var(--cream);transform:scale(0.95)}
+.pin-key.del{font-size:18px;color:var(--muted)}
+.pin-key.zero{grid-column:2}
+.pin-hint{text-align:center;font-size:12px;color:var(--muted);margin-bottom:6px}
+.pin-error{text-align:center;font-size:13px;color:#C8622A;font-weight:500;min-height:20px;margin-top:4px}
+
+/* LISTA CONTÍNUA */
+.semana-hoje-label{text-align:center;font-size:11px;font-weight:700;color:var(--caramel);text-transform:uppercase;letter-spacing:0.08em;padding:6px 0 10px}
+.semana-row{background:var(--card);border:1.5px solid var(--border);border-radius:var(--radius);padding:13px 14px;margin-bottom:8px;display:flex;align-items:center;gap:12px;transition:transform 0.1s}
+.semana-row.clickable{cursor:pointer}
+.semana-row.clickable:active{transform:scale(0.97)}
+.semana-row.hoje{border-color:var(--caramel);box-shadow:0 0 0 3px rgba(200,98,42,0.12)}
+.semana-row.pago{border-color:#A8DCC0;background:var(--green-bg)}
+.semana-row.nao-pago{border-color:#F5B7B1;background:#FFF5F5}
+.semana-row.futuro{opacity:0.55}
+.sr-data{min-width:48px;text-align:center}
+.sr-data .dia{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--brown);line-height:1}
+.sr-data .mes{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;margin-top:1px}
+.semana-row.pago .sr-data .dia{color:var(--green)}
+.semana-row.nao-pago .sr-data .dia{color:#C0392B}
+.semana-row.hoje .sr-data .dia{color:var(--caramel)}
+.sr-divider{width:1px;height:36px;background:var(--border);flex-shrink:0}
+.semana-row.pago .sr-divider{background:#A8DCC0}
+.semana-row.nao-pago .sr-divider{background:#F5B7B1}
+.sr-info{flex:1;min-width:0}
+.sr-nome{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--brown)}
+.semana-row.pago .sr-nome{color:var(--green)}
+.semana-row.nao-pago .sr-nome{color:#C0392B}
+.sr-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.sr-badge{font-size:11px;padding:4px 10px;border-radius:20px;font-weight:500;flex-shrink:0;white-space:nowrap}
+.badge-hoje{background:var(--cream);color:var(--caramel);border:1px solid var(--caramel2)}
+.badge-pago{background:#C8EDD8;color:var(--green)}
+.badge-nao-pago{background:#FFE5E5;color:#C0392B}
+.badge-futuro{background:var(--cream2);color:var(--muted)}
+
+/* BUTTONS */
+.btn-outline{width:100%;margin-top:8px;padding:10px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:none;cursor:pointer;font-size:13px;color:var(--muted);font-family:'DM Sans',sans-serif}
+.btn-primary{background:var(--caramel);color:#fff;border:none;padding:11px 20px;border-radius:var(--radius-sm);cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:500;font-size:14px}
+.btn-danger{background:none;color:#C8622A;border:1.5px solid #F0D9C0;padding:9px 16px;border-radius:var(--radius-sm);cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px}
+
+/* MEMBROS */
+.section-title{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.07em;margin:14px 0 8px}
+.member-row{display:flex;align-items:center;gap:8px;background:var(--card);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:9px 11px;margin-bottom:6px}
+.member-row .pos{font-size:12px;color:var(--muted);min-width:18px;text-align:center}
+.member-row .rname{flex:1;font-size:14px;font-weight:500}
+.move-btn{background:none;border:1.5px solid var(--border);border-radius:6px;cursor:pointer;font-size:12px;padding:3px 7px;color:var(--muted)}
+.move-btn:disabled{opacity:0.25;cursor:default}
+.del-btn{background:none;border:none;cursor:pointer;font-size:20px;color:var(--muted);line-height:1}
+.add-row{display:flex;gap:8px;margin-top:10px}
+.add-row input{flex:1;padding:10px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:14px;background:var(--card);color:var(--brown);font-family:'DM Sans',sans-serif;outline:none}
+
+/* CONFIG */
+.config-card{background:var(--card);border:1.5px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:12px}
+.config-card label{font-size:12px;color:var(--muted);display:block;margin-bottom:7px;font-weight:500}
+.config-card input[type=date],.config-card input[type=number]{width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:15px;background:var(--bg);color:var(--brown);font-family:'DM Sans',sans-serif;outline:none}
+.config-card .hint{font-size:11px;color:var(--muted);margin-top:5px}
+
+/* LOADING / ERRO */
+.loading{text-align:center;padding:28px;color:var(--muted);font-size:14px}
+.ldot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--caramel);margin:0 3px;animation:bonce 1s infinite}
+.ldot:nth-child(2){animation-delay:0.15s}.ldot:nth-child(3){animation-delay:0.3s}
+@keyframes bonce{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.erro-box{background:#FEE;border:1.5px solid #FCA;border-radius:var(--radius-sm);padding:11px;font-size:13px;color:#A00;margin-bottom:12px;display:none}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--brown);color:#fff;padding:10px 20px;border-radius:30px;font-size:13px;opacity:0;transition:all 0.3s;pointer-events:none;z-index:999;white-space:nowrap;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.admin-tag{font-size:10px;background:#FDE8CE;color:var(--caramel);padding:2px 7px;border-radius:10px;font-weight:600;margin-left:6px}
+.locked-msg{text-align:center;padding:10px;font-size:12px;color:var(--muted);background:var(--cream2);border-radius:var(--radius-sm);margin-bottom:10px}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🎂 Bolo da <span>Sexta</span></h1>
+  <p class="header-sub">R$ <span id="hdr-valor">17,00</span> por pessoa • Reunião semanal</p>
+  <div class="header-bar">
+    <div class="online-badge"><span class="dot-green"></span> Tempo real</div>
+    <div id="user-area"></div>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="showTab('escala')">📋 Escala</button>
+  <button class="tab" onclick="showTab('membros')" id="tab-membros">👥 Membros</button>
+  <button class="tab" onclick="showTab('config')" id="tab-config">⚙️ Config</button>
+</div>
+
+<!-- ESCALA -->
+<div class="panel active" id="panel-escala">
+  <div class="erro-box" id="erro-box">⚠️ Erro ao conectar. Verifique a internet.</div>
+  <div id="locked-hint"></div>
+  <div id="lista-semanas"><div class="loading"><span class="ldot"></span><span class="ldot"></span><span class="ldot"></span></div></div>
+</div>
+
+<!-- MEMBROS -->
+<div class="panel" id="panel-membros">
+  <div class="section-title">Ordem da escala</div>
+  <div id="member-list"><div class="loading"><span class="ldot"></span><span class="ldot"></span><span class="ldot"></span></div></div>
+  <div class="add-row" id="add-row-membros" style="display:none">
+    <input type="text" id="new-name" placeholder="Nome do novo membro"/>
+    <button class="btn-primary" onclick="addMember()">+ Add</button>
+  </div>
+</div>
+
+<!-- CONFIG -->
+<div class="panel" id="panel-config">
+  <div class="section-title">Data de início da escala</div>
+  <div class="config-card">
+    <label>1ª sexta da escala</label>
+    <input type="date" id="start-date"/>
+    <div class="hint">A escala começa nesta data. Não é possível ver semanas anteriores.</div>
+  </div>
+  <div class="section-title">Valor do bolo</div>
+  <div class="config-card">
+    <label>Valor por pessoa (R$)</label>
+    <input type="number" id="input-valor" min="1" step="0.01"/>
+    <div class="hint">Altere aqui quando o valor mudar.</div>
+  </div>
+  <div class="section-title">Fim da escala</div>
+  <div class="config-card">
+    <label>Mostrar escala até esta data</label>
+    <input type="date" id="data-fim"/>
+    <div class="hint">Quando chegar perto, aumente a data para liberar mais semanas.</div>
+  </div>
+  <button class="btn-primary" style="width:100%;margin-bottom:16px" onclick="saveConfig()">✓ Salvar configuração</button>
+  <div style="text-align:right"><button class="btn-danger" onclick="logoutConfirm()">Sair da conta</button></div>
+</div>
+
+<!-- MODAL -->
+<div class="overlay" id="overlay" onclick="fecharOverlayFora(event)">
+  <div class="modal" id="modal">
+    <button class="modal-close" onclick="fecharModal()">×</button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const URL_SB="https://squysnnhlscbytdccrqp.supabase.co";
+const KEY_SB="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNxdXlzbm5obHNjYnl0ZGNjcnFwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYyOTIwNDMsImV4cCI6MjA5MTg2ODA0M30.C12qPFiRTNT0uVVDUWsE_bn08VIPQ_77maCIfTvtAI0";
+const H={"Content-Type":"application/json","apikey":KEY_SB,"Authorization":"Bearer "+KEY_SB};
+const ADMINS=["JHON","YAPONIRA","LUCIANO"];
+const SEMANAS_FUTURO=24; // mostrar 24 semanas no futuro (~6 meses)
+
+async function sbGet(t,q=""){try{const r=await fetch(`${URL_SB}/rest/v1/${t}?${q}`,{headers:H});if(!r.ok)throw new Error(r.status);return r.json();}catch(e){return null;}}
+async function sbPost(t,b){try{const r=await fetch(`${URL_SB}/rest/v1/${t}`,{method:"POST",headers:{...H,"Prefer":"return=minimal"},body:JSON.stringify(b)});return r.ok;}catch(e){return false;}}
+async function sbPatch(t,q,b){try{const r=await fetch(`${URL_SB}/rest/v1/${t}?${q}`,{method:"PATCH",headers:{...H,"Prefer":"return=minimal"},body:JSON.stringify(b)});return r.ok;}catch(e){return false;}}
+async function sbDelete(t,q){try{const r=await fetch(`${URL_SB}/rest/v1/${t}?${q}`,{method:"DELETE",headers:H});return r.ok;}catch(e){return false;}}
+
+// ── SESSÃO ──────────────────────────────────────────────────────────
+let sessao=JSON.parse(sessionStorage.getItem('bolo_sessao')||'null');
+function isAdmin(){return sessao&&ADMINS.includes(sessao.nome);}
+function isLoggedIn(){return !!sessao;}
+function salvarSessao(nome){sessao={nome};sessionStorage.setItem('bolo_sessao',JSON.stringify(sessao));}
+function limparSessao(){sessao=null;sessionStorage.removeItem('bolo_sessao');}
+
+// ── ESTADO ──────────────────────────────────────────────────────────
+let cfg={members:[],start_date:"",valor:17,data_fim:""};
+
+function getMonday(d){const dt=new Date(d),day=dt.getDay();dt.setDate(dt.getDate()-day+(day===0?-6:1));dt.setHours(0,0,0,0);return dt;}
+function fridayOf(mon){const d=new Date(mon);d.setDate(d.getDate()+4);return d;}
+function weekKey(mon){return fridayOf(mon).toISOString().slice(0,10);}
+function getNextFriday(s){const d=new Date(s+"T12:00:00");while(d.getDay()!==5)d.setDate(d.getDate()+1);return d;}
+function whosTurn(mon){
+  if(!cfg.start_date||!cfg.members.length)return"?";
+  const sf=getNextFriday(cfg.start_date);
+  const tf=fridayOf(mon);
+  const dw=Math.round((tf-sf)/(7*86400000));
+  const n=cfg.members.length;
+  return cfg.members[((dw%n)+n)%n];
+}
+function ini(n){return n.slice(0,2);}
+function toast(msg,dur=2500){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),dur);}
+
+// ── TABS ─────────────────────────────────────────────────────────────
+function showTab(t){
+  document.querySelectorAll('.tab').forEach((el,i)=>el.classList.toggle('active',['escala','membros','config'][i]===t));
+  document.querySelectorAll('.panel').forEach(el=>el.classList.remove('active'));
+  document.getElementById('panel-'+t).classList.add('active');
+  if(t==='config'){if(!isAdmin()){toast("Sem permissão.");showTabSilent('escala');return;}renderConfig();}
+  if(t==='membros'){if(!isAdmin()){toast("Sem permissão.");showTabSilent('escala');return;}renderMembers();}
+}
+function showTabSilent(t){
+  document.querySelectorAll('.tab').forEach((el,i)=>el.classList.toggle('active',['escala','membros','config'][i]===t));
+  document.querySelectorAll('.panel').forEach(el=>el.classList.remove('active'));
+  document.getElementById('panel-'+t).classList.add('active');
+}
+
+// ── USER AREA ────────────────────────────────────────────────────────
+function renderUserArea(){
+  const el=document.getElementById('user-area');
+  document.getElementById('tab-membros').style.display=isAdmin()?'':'none';
+  document.getElementById('tab-config').style.display=isAdmin()?'':'none';
+  if(isLoggedIn()){
+    el.innerHTML=`<div class="user-pill" onclick="abrirPerfil()"><div class="av">${ini(sessao.nome)}</div><div class="un">${sessao.nome}${isAdmin()?'<span class="admin-tag">admin</span>':''}</div></div>`;
+  }else{
+    el.innerHTML=`<button class="login-btn" onclick="abrirLogin()">Entrar</button>`;
+  }
+}
+
+// ── MODAL ────────────────────────────────────────────────────────────
+function abrirModal(html){document.getElementById('modal-content').innerHTML=html;document.getElementById('overlay').classList.add('open');}
+function fecharModal(){document.getElementById('overlay').classList.remove('open');}
+function fecharOverlayFora(e){if(e.target===document.getElementById('overlay'))fecharModal();}
+
+// ── LOGIN / PIN ──────────────────────────────────────────────────────
+let _pinBuffer="",_pinMode="",_pinNome="",_afterLogin=null;
+
+function abrirLogin(destino){
+  _afterLogin=destino||null;
+  const opts=[...cfg.members,"JHON"].filter((v,i,a)=>a.indexOf(v)===i);
+  abrirModal(`
+    <h2>Entrar</h2><p>Selecione seu nome.</p>
+    <div class="field"><label>Seu nome</label>
+    <select id="sel-nome" onchange="selecionouNome()">
+      <option value="">-- Escolha --</option>
+      ${opts.map(m=>`<option value="${m}">${m}${ADMINS.includes(m)?' (admin)':''}</option>`).join('')}
+    </select></div>
+    <div id="pin-area" style="display:none"></div>`);
+}
+async function selecionouNome(){
+  const nome=document.getElementById('sel-nome').value.toUpperCase();
+  if(!nome)return;
+  _pinNome=nome;_pinBuffer="";
+  const data=await sbGet('bolo_usuarios',`nome=eq.${encodeURIComponent(nome)}&select=id`);
+  _pinMode=data&&data.length>0?"login":"cadastro";
+  mostrarPinPad(_pinMode==="login"?"Digite seu PIN de 4 dígitos":"Crie um PIN de 4 dígitos");
+}
+function mostrarPinPad(hint){
+  document.getElementById('pin-area').style.display='block';
+  document.getElementById('pin-area').innerHTML=`
+    <div class="pin-hint">${hint}</div>
+    <div class="pin-display" id="pin-display">
+      ${[0,1,2,3].map(i=>`<div class="pin-dot" id="pd${i}"></div>`).join('')}
+    </div>
+    <div class="pin-grid">
+      ${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="pin-key" onclick="pinKey('${n}')">${n}</button>`).join('')}
+      <button class="pin-key del" onclick="pinDel()">⌫</button>
+      <button class="pin-key zero" onclick="pinKey('0')">0</button>
+    </div>
+    <div class="pin-error" id="pin-error"></div>`;
+}
+function pinKey(n){if(_pinBuffer.length>=4)return;_pinBuffer+=n;updPin();if(_pinBuffer.length===4)setTimeout(confirmarPin,200);}
+function pinDel(){_pinBuffer=_pinBuffer.slice(0,-1);updPin();}
+function updPin(){for(let i=0;i<4;i++)document.getElementById('pd'+i).classList.toggle('filled',i<_pinBuffer.length);}
+async function confirmarPin(){
+  if(_pinMode==="cadastro"){
+    const ok=await sbPost('bolo_usuarios',{nome:_pinNome,pin:_pinBuffer});
+    if(ok){salvarSessao(_pinNome);fecharModal();toast(`✅ Bem-vindo, ${_pinNome}!`);renderUserArea();render();if(_afterLogin){showTab(_afterLogin);_afterLogin=null;}}
+    else{document.getElementById('pin-error').textContent="Erro ao salvar.";_pinBuffer="";updPin();}
+  }else{
+    const data=await sbGet('bolo_usuarios',`nome=eq.${encodeURIComponent(_pinNome)}&pin=eq.${_pinBuffer}&select=id`);
+    if(data&&data.length>0){salvarSessao(_pinNome);fecharModal();toast(`✅ Bem-vindo, ${_pinNome}!`);renderUserArea();render();if(_afterLogin){showTab(_afterLogin);_afterLogin=null;}}
+    else{document.getElementById('pin-error').textContent="PIN incorreto.";_pinBuffer="";updPin();}
+  }
+}
+function abrirPerfil(){
+  abrirModal(`<h2>${sessao.nome}${isAdmin()?'<span class="admin-tag">admin</span>':''}</h2>
+    <p style="margin-bottom:20px">Logado neste dispositivo.</p>
+    <button class="btn-danger" style="width:100%" onclick="logoutConfirm()">Sair da conta</button>`);
+}
+function logoutConfirm(){if(confirm("Sair da conta?"))logout();}
+function logout(){limparSessao();fecharModal();renderUserArea();render();showTabSilent('escala');toast("Sessão encerrada.");}
+
+// ── RENDER LISTA CONTÍNUA ────────────────────────────────────────────
+async function render(){
+  if(!cfg.start_date||!cfg.members.length)return;
+  document.getElementById('erro-box').style.display='none';
+
+  const hoje=new Date();
+  const hojeMonday=getMonday(hoje);
+  const hojeWk=weekKey(hojeMonday);
+  const startFri=getNextFriday(cfg.start_date);
+  const startMon=getMonday(startFri);
+
+  // gera lista de semanas: do start até N semanas no futuro
+  const semanas=[];
+  const d=new Date(startMon);
+  // fim da escala: data_fim do config ou 24 semanas por padrão
+  let fimFuturo;
+  if(cfg.data_fim){
+    fimFuturo=getMonday(new Date(cfg.data_fim+"T12:00:00"));
+  }else{
+    fimFuturo=new Date(hojeMonday);
+    fimFuturo.setDate(fimFuturo.getDate()+24*7);
+  }
+  while(d<=fimFuturo){
+    semanas.push(new Date(d));
+    d.setDate(d.getDate()+7);
+  }
+
+  // busca todos pagamentos do período
+  const endStr=weekKey(getMonday(fimFuturo));
+  const startStr=startFri.toISOString().slice(0,10);
+  const pagData=await sbGet('bolo_pagamentos',`week_date=gte.${startStr}&week_date=lte.${endStr}&paid=eq.true&select=member_name,week_date`);
+  if(pagData===null){document.getElementById('erro-box').style.display='block';return;}
+  const pagMap={}; // weekKey -> member_name
+  (pagData||[]).forEach(r=>{pagMap[r.week_date]=r.member_name;});
+
+  // dica de acesso
+  const hint=document.getElementById('locked-hint');
+  if(!isLoggedIn()){
+    hint.innerHTML=`<div class="locked-msg">🔒 <b>Entre</b> para marcar seu pagamento quando for sua vez</div>`;
+  }else if(!isAdmin()){
+    hint.innerHTML=`<div class="locked-msg">Você só pode marcar quando for a sua vez</div>`;
+  }else hint.innerHTML='';
+
+  const container=document.getElementById('lista-semanas');
+  container.innerHTML='';
+  let scrollDone=false;
+
+  semanas.forEach(mon=>{
+    const wk=weekKey(mon);
+    const fri=fridayOf(mon);
+    const membro=whosTurn(mon);
+    const isPast=wk<hojeWk;
+    const isHoje=wk===hojeWk;
+    const isFuturo=wk>hojeWk;
+    const pagou=pagMap[wk];
+    const naoPagou=isPast&&!pagou;
+
+    // badge e estilo
+    let rowClass='semana-row';
+    let badgeClass='badge-futuro';
+    let badgeText='Aguarda';
+    let subText='';
+
+    if(pagou){
+      rowClass+=' pago';badgeClass='badge-pago';badgeText='✓ Pago';
+      subText=`R$ ${cfg.valor.toFixed(2)} pago${isFuturo?' (antecipado)':''}`;
+    }else if(naoPagou){
+      rowClass+=' nao-pago';badgeClass='badge-nao-pago';badgeText='🔴 Não pagou';
+      subText='Passou sem pagar';
+    }else if(isHoje){
+      rowClass+=' hoje';badgeClass='badge-hoje';badgeText='Vez';
+      subText='🗓 Hoje é o dia!';
+    }else{
+      rowClass+=' futuro';badgeClass='badge-futuro';badgeText='Aguarda';
+    }
+
+    // pode interagir?
+    const podeMarcar=!pagou&&!isPast&&(isAdmin()||(isLoggedIn()&&sessao.nome===membro));
+    const podeDesmarcar=pagou&&!isPast&&isAdmin();
+    const podeRegistrarAtrasado=naoPagou&&isAdmin();
+    const clicavel=podeMarcar||podeDesmarcar||podeRegistrarAtrasado;
+
+    if(clicavel) rowClass+=' clickable';
+
+    const row=document.createElement('div');
+    row.className=rowClass;
+    row.innerHTML=`
+      <div class="sr-data">
+        <div class="dia">${String(fri.getDate()).padStart(2,'0')}</div>
+        <div class="mes">${fri.toLocaleDateString('pt-BR',{month:'short'}).replace('.','')}</div>
+      </div>
+      <div class="sr-divider"></div>
+      <div class="sr-info">
+        <div class="sr-nome">${membro}</div>
+        <div class="sr-sub">${subText}</div>
+      </div>
+      <span class="sr-badge ${badgeClass}">${badgeText}</span>`;
+
+    if(podeMarcar){
+      row.addEventListener('click',()=>togglePaid(membro,wk,false));
+    }else if(podeDesmarcar){
+      row.addEventListener('click',()=>togglePaid(membro,wk,true));
+    }else if(podeRegistrarAtrasado){
+      row.addEventListener('click',()=>togglePaid(membro,wk,false));
+    }
+
+    container.appendChild(row);
+
+    // scroll automático para a semana de hoje
+    if(isHoje&&!scrollDone){
+      scrollDone=true;
+      setTimeout(()=>row.scrollIntoView({behavior:'smooth',block:'center'}),200);
+    }
+  });
+}
+
+async function togglePaid(member,weekDate,wasPaid){
+  if(wasPaid){
+    await sbDelete('bolo_pagamentos',`week_date=eq.${weekDate}&member_name=eq.${encodeURIComponent(member)}`);
+    toast(`${member} desmarcado`);
+  }else{
+    await sbPost('bolo_pagamentos',{week_date:weekDate,member_name:member,paid:true});
+    toast(`✅ ${member} marcou como pago!`);
+    if("Notification" in window&&Notification.permission==="granted")
+      new Notification("🎂 Bolo da Sexta",{body:`${member} pagou! R$ ${cfg.valor.toFixed(2)}`});
+  }
+  render();
+}
+
+// ── MEMBROS ──────────────────────────────────────────────────────────
+function renderMembers(){
+  document.getElementById('add-row-membros').style.display=isAdmin()?'flex':'none';
+  const ml=document.getElementById('member-list');ml.innerHTML="";
+  cfg.members.forEach((m,i)=>{
+    const row=document.createElement('div');row.className='member-row';
+    row.innerHTML=`<span class="pos">${i+1}</span><span class="rname">${m}</span>
+      <button class="move-btn" onclick="moveMember(${i},-1)" ${i===0?"disabled":""}>↑</button>
+      <button class="move-btn" onclick="moveMember(${i},1)" ${i===cfg.members.length-1?"disabled":""}>↓</button>
+      <button class="del-btn" onclick="delMember(${i})">×</button>`;
+    ml.appendChild(row);
+  });
+}
+async function moveMember(i,dir){if(!isAdmin()){toast("Sem permissão.");return;}const j=i+dir;if(j<0||j>=cfg.members.length)return;[cfg.members[i],cfg.members[j]]=[cfg.members[j],cfg.members[i]];await sbPatch('bolo_config','id=eq.1',{members:cfg.members});renderMembers();render();toast("Ordem atualizada!");}
+async function delMember(i){if(!isAdmin()){toast("Sem permissão.");return;}if(!confirm("Remover "+cfg.members[i]+"?"))return;cfg.members.splice(i,1);await sbPatch('bolo_config','id=eq.1',{members:cfg.members});renderMembers();render();toast("Membro removido.");}
+async function addMember(){
+  if(!isAdmin()){toast("Sem permissão.");return;}
+  const inp=document.getElementById('new-name');const name=inp.value.trim().toUpperCase();
+  if(!name){toast("Digite um nome!");return;}if(cfg.members.includes(name)){toast("Já está na lista!");return;}
+  cfg.members.push(name);await sbPatch('bolo_config','id=eq.1',{members:cfg.members});inp.value="";renderMembers();render();toast(name+" adicionado!");
+}
+
+// ── CONFIG ───────────────────────────────────────────────────────────
+function renderConfig(){
+  if(!isAdmin()){toast("Sem permissão.");showTabSilent('escala');return;}
+  document.getElementById('start-date').value=cfg.start_date;
+  document.getElementById('input-valor').value=cfg.valor.toFixed(2);
+  document.getElementById('data-fim').value=cfg.data_fim||"";
+}
+async function saveConfig(){
+  if(!isAdmin()){toast("Sem permissão.");return;}
+  const val=document.getElementById('start-date').value;
+  const novoValor=parseFloat(document.getElementById('input-valor').value);
+  const novoFim=document.getElementById('data-fim').value;
+  if(!val){toast("Escolha uma data de início!");return;}
+  if(!novoValor||novoValor<=0){toast("Valor inválido!");return;}
+  if(!novoFim){toast("Escolha uma data de fim!");return;}
+  cfg.start_date=val;cfg.valor=novoValor;cfg.data_fim=novoFim;
+  document.getElementById('hdr-valor').textContent=novoValor.toFixed(2).replace('.',',');
+  const ok=await sbPatch('bolo_config','id=eq.1',{start_date:val,valor:novoValor,data_fim:novoFim,updated_at:new Date().toISOString()});
+  if(ok){render();renderConfig();toast("✓ Configuração salva!");}else toast("Erro ao salvar.");
+}
+
+// ── INIT ─────────────────────────────────────────────────────────────
+(async()=>{
+  const data=await sbGet('bolo_config','id=eq.1&select=members,start_date,valor,data_fim');
+  if(data&&data[0]){
+    cfg.members=data[0].members||[];
+    cfg.start_date=data[0].start_date||"";
+    cfg.valor=parseFloat(data[0].valor)||17;
+    cfg.data_fim=data[0].data_fim||"";
+    document.getElementById('hdr-valor').textContent=cfg.valor.toFixed(2).replace('.',',');
+  }else{
+    document.getElementById('erro-box').style.display='block';
+  }
+  renderUserArea();
+  render();
+})();
+setInterval(()=>{if(document.getElementById('panel-escala').classList.contains('active'))render();},30000);
+</script>
+</body>
+</html>
